@@ -1,0 +1,77 @@
+frontend:
+  auth:
+    authority: dummy
+    applicationUrl: http://localhost:4297
+    logoutRedirectUri: http://localhost:4297
+    mockPams: true
+    pamsEnvironment: REF
+    useAutoLogin: false
+
+jeap:
+  reaction:
+    observer:
+      enabled: false
+  messaging:
+    kafka:
+      username: user
+      password: user-secret
+      securityProtocol: PLAINTEXT
+      publishWithoutContractAllowed: true
+      consumeWithoutContractAllowed: true
+      transactional-outbox:
+        scheduled-relay-enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        authorization-server:
+          issuer: "http://localhost:8181"
+          jwk-set-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}/.well-known/jwks.json"
+        system-name: "prezius"
+  web:
+    tls:
+      enabled: false
+
+spring:
+  datasource:
+    driver-class-name: org.h2.Driver
+    url: "jdbc:h2:mem:prezius_db;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH"
+  jpa:
+    hibernate:
+      ddl-auto: none
+    open-in-view: false
+    show-sql: false
+    generate-ddl: false
+    database-platform: org.hibernate.dialect.H2Dialect
+    properties:
+      hibernate:
+        default_schema: public
+  flyway:
+    locations: classpath:db/migration/common, classpath:db/migration/h2
+adapter:
+  datahub:
+    api-url: "http://localhost:9999/api/v4/businesspartner"
+    business-partner-role-emk-code: "ZKH16"
+  notification:
+    application-id: 1
+    business-partner-role: "test-role"
+    application-detail-url: "http://localhost:4297/application"
+  prezius:
+    base-url: "http://localhost:8888"
+    register:
+      client-id: ${adapter.prezius.client-id}
+      api-url: "${adapter.prezius.base-url}/prezius-register"
+    input:
+      client-id: ${adapter.prezius.client-id}
+      api-url: "${adapter.prezius.base-url}/prezius-input"
+
+prezius-urls:
+  input-service-root-url: http://localhost:4205/prezius-input
+  billing-service-root-url: http://localhost:4203/prezius-billing/
+  analysis-service-root-url: http://localhost:4269/prezius-analysis/
+  reporting-service-root-url: http://localhost:4206/prezius-reporting/
+  matchmaking-service-root-url: http://localhost:4221/prezius-matchmaking/
+  register-service-root-url: http://localhost:4290/prezius-register/
+  order-service-root-url: http://localhost:4200/prezius-order/
+  audit-service-root-url: http://localhost:4265/prezius-audit/
+server:
+  port: 8097

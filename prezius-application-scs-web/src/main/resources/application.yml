@@ -1,0 +1,127 @@
+spring:
+  application:
+    name: prezius-application-scs
+  jpa:
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        order_by.default_null_ordering: last
+        default_schema: data
+    open-in-view: false
+  datasource:
+    type: com.zaxxer.hikari.HikariDataSource
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      schema: ${spring.jpa.properties.hibernate.default_schema}
+      maximum-pool-size: 10
+      pool-name: hikari-cp-${spring.application.name}
+  flyway:
+    enabled: true
+    locations: classpath:db/migration/common, classpath:db/migration/with_postgresql
+
+server:
+  servlet:
+    context-path: /prezius-application
+  compression:
+    enabled: true
+  tomcat:
+    redirect-context-root: false
+
+jeap:
+  messaging:
+    kafka:
+      systemName: PREZIUS
+      serviceName: ${spring.application.name}
+      errorTopicName: prezius-messageprocessing-failed
+    authentication:
+      subscriber:
+        require-signature: true
+  security:
+    oauth2:
+      resourceserver:
+        system-name: "prezius"
+  swagger:
+    status: OPEN
+  web:
+    headers:
+      content-security-policy: "default-src 'self' *.admin.ch data:; script-src 'self' 'unsafe-inline' *.admin.ch https://unpkg.com/@oblique/service-navigation-web-component@latest/service-navigation-web-component.js; style-src 'self' 'unsafe-inline'; frame-src 'self' *.admin.ch; img-src 'self' *.admin.ch data: blob:;"
+
+frontend:
+  auth:
+    clientId: prezius-application-ui
+    authority: ${jeap.security.oauth2.resourceserver.authorization-server.issuer}
+    tokenAwarePatterns:
+      - '${server.servlet.context-path}/ui-api/.*'
+    system-name: prezius
+
+adapter:
+  datahub:
+    client-id: "datahub-client"
+    business-partner-role-emk-code: "ZKH16"
+  notification:
+    application-id: 81
+    business-partner-role: ${adapter.datahub.business-partner-role-emk-code}
+    application-detail-url: ${frontend.auth.applicationUrl}
+  prezius:
+    client-id: "prezius-application-service"
+
+domain:
+  state-graph:
+    workflows:
+      FULL:
+        transitions:
+          DRAFT:
+            main: SUBMITTED
+          CUSTOMER_REVIEW_REQUESTED:
+            main: SUBMITTED
+          SUBMITTED:
+            main: AWAITING_CUSTOMER_ACTION
+            alternatives:
+              - CUSTOMER_REVIEW_REQUESTED
+              - CANCELLED
+          AWAITING_CUSTOMER_ACTION:
+            main: AWAITING_PAYMENT
+            alternatives:
+              - CANCELLED
+          AWAITING_PAYMENT:
+            main: READY_FOR_APPROVAL
+            alternatives:
+              - CANCELLED
+          FINAL_REWORK_REQUESTED:
+            main: READY_FOR_APPROVAL
+            alternatives:
+              - CANCELLED
+          READY_FOR_APPROVAL:
+            main: APPROVED
+            alternatives:
+              - FINAL_REWORK_REQUESTED
+              - CANCELLED
+      SHORT:
+        transitions:
+          DRAFT:
+            main: SUBMITTED
+          CUSTOMER_REVIEW_REQUESTED:
+            main: SUBMITTED
+          SUBMITTED:
+            main: AWAITING_PAYMENT
+            alternatives:
+              - CUSTOMER_REVIEW_REQUESTED
+              - CANCELLED
+          AWAITING_PAYMENT:
+            main: APPROVED
+            alternatives:
+              - CANCELLED
+      DELETION:
+        transitions:
+          DRAFT:
+            main: READY_FOR_APPROVAL
+          READY_FOR_APPROVAL:
+            main: APPROVED
+            alternatives:
+              - CANCELLED
+  ui-actions:
+    other-actions:
+      BUSINESS_PARTNER:
+        DRAFT:
+          - DELETE_APPLICATION

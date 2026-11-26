@@ -1,0 +1,46 @@
+<qd-dialog data-test-id="e2e-draft-details-dialog">
+  @switch (status()) {
+    @case (LoadingStatus.INITIAL) {
+      <qd-spinner></qd-spinner>
+    }
+    @case (LoadingStatus.LOADING) {
+      <qd-spinner></qd-spinner>
+    }
+    @case (LoadingStatus.ERROR) {
+      <div class="error-container" data-test-id="e2e-draft-details-dialog-load-error">
+        <p>{{ 'i18n.draft.details.dialog.load.error' | translate }}</p>
+        <button qdButton color="critical" (click)="retryLoadingRegistrations()" data-test-id="e2e-draft-details-dialog-retry-button">
+          {{ 'i18n.draft.details.dialog.retry' | translate }}
+        </button>
+      </div>
+    }
+    @case (LoadingStatus.SUCCESS) {
+      <form [formGroup]="form">
+        <qd-checkboxes [(values)]="businessActivityValues" [config]="businessActivityCheckboxesConfig"></qd-checkboxes>
+
+        <qd-input [formControlName]="'businessActivityOther'" [config]="businessActivityOtherConfig"></qd-input>
+
+        @if (showMarkImageSourceSection()) {
+          <qd-radio-buttons [formControlName]="'markImageSourceType'" [config]="markImageSourceTypeConfig"></qd-radio-buttons>
+
+          <qd-dropdown [formControlName]="'markImageSourceRegistrationId'" [config]="markImageSourceRegistrationConfig()"></qd-dropdown>
+        }
+      </form>
+    }
+  }
+
+  @if (hasError()) {
+    <qd-text-section>
+      <qd-text-section-paragraph data-test-id="e2e-draft-details-dialog-error">{{ 'i18n.draft.details.dialog.error' | translate }}</qd-text-section-paragraph>
+    </qd-text-section>
+  }
+
+  <qd-dialog-action>
+    <button qdButton qdButtonGhost color="secondary" (click)="onCancel()" data-test-id="e2e-draft-details-dialog-cancel-button">
+      {{ 'i18n.draft.details.dialog.cancel' | translate }}
+    </button>
+    <button qdButton color="primary" [disabled]="!isFormValid() || isLoading() || hasError()" (click)="onSubmit()" data-test-id="e2e-draft-details-dialog-submit-button">
+      {{ 'i18n.draft.details.dialog.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

@@ -1,0 +1,10 @@
+<qd-dialog data-test-id="e2e-error-dialog">
+  <qd-text-section>
+    <qd-text-section-paragraph>{{ message | translate }}</qd-text-section-paragraph>
+  </qd-text-section>
+  <qd-dialog-action>
+    <button qdButton color="primary" (click)="onClose()" data-test-id="e2e-error-dialog-close-button">
+      {{ 'i18n.error.dialog.btn.close' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

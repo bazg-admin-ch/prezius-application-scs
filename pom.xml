@@ -1,0 +1,111 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId>ch.admin.bit.jeap</groupId>
+        <artifactId>jeap-spring-boot-parent</artifactId>
+        <version>41.38.0</version>
+        <relativePath/>
+    </parent>
+
+    <groupId>ch.admin.bazg.prezius</groupId>
+    <artifactId>prezius-application-scs</artifactId>
+    <version>0.3.0-SNAPSHOT</version>
+    <packaging>pom</packaging>
+    <description>
+        Prezius application service
+    </description>
+    <developers>
+        <developer>
+            <name>BAZG</name>
+            <organization>BAZG</organization>
+            <organizationUrl>https://www.bazg.admin.ch/</organizationUrl>
+        </developer>
+    </developers>
+    <url>https://github.com/bazg-admin-ch/prezius-application-scs</url>
+    <organization>
+        <name>Bundesamt für Zoll und Grenzsicherheit BAZG</name>
+        <url>https://www.bazg.admin.ch</url>
+    </organization>
+    <licenses>
+        <license>
+            <name>Apache License, Version 2.0</name>
+            <url>https://www.apache.org/licenses/LICENSE-2.0</url>
+        </license>
+    </licenses>
+    <scm>
+        <connection>scm:git:https://github.com/bazg-admin-ch/prezius-application-scs.git</connection>
+        <url>https://github.com/bazg-admin-ch/prezius-application-scs</url>
+    </scm>
+
+    <properties>
+        <java.version>25</java.version>
+        <tomcat.version>11.0.25</tomcat.version>
+        <sonar.coverage.exclusions>
+            **/*PreziusApplicationApplication.java,**/*GlobalExceptionHandler.java,**/*Dto.java,**/*Mock.java,**/application/config/*,**/*Properties.java,**/*Config.java,**/*SimulationUiRestController.java,**/simulation-buttons/*
+        </sonar.coverage.exclusions>
+        <openapi.generator.version>7.27.0</openapi.generator.version>
+        <public-api.version>2.2.0</public-api.version>
+        <module.deploy.skip>true</module.deploy.skip>
+        <maven.compiler.release>25</maven.compiler.release>
+    </properties>
+
+    <dependencyManagement>
+        <dependencies>
+            <dependency>
+                <groupId>ch.admin.bazg.prezius</groupId>
+                <artifactId>prezius-application-scs-public-api</artifactId>
+                <version>${public-api.version}</version>
+            </dependency>
+        </dependencies>
+    </dependencyManagement>
+
+    <modules>
+        <module>prezius-application-scs-ui</module>
+        <module>prezius-application-scs-web</module>
+        <module>prezius-application-scs-ui-api</module>
+        <module>prezius-application-scs-public-api</module>
+        <module>prezius-application-scs-public-api-client</module>
+    </modules>
+
+    <build>
+        <plugins>
+            <!-- Policy and versions are managed by the jEAP parent. -->
+            <plugin>
+                <groupId>org.honton.chas</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+            </plugin>
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>license-maven-plugin</artifactId>
+                <configuration>
+                    <missingFile>${project.build.directory}/license-missing.properties</missingFile>
+                    <!-- Re-check unresolved metadata even when an inventory already exists. -->
+                    <force>true</force>
+                    <!-- Exclude our own modules, retaining their third-party transitives. -->
+                    <excludedArtifacts>prezius-application-scs-(ui|web|public-api)</excludedArtifacts>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>default-cli</id>
+                        <inherited>false</inherited>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
+
+    <profiles>
+        <profile>
+            <!-- This profile only affects those modules that define the maven-deploy-plugin with skip configuration -->
+            <id>publish-fixed</id>
+            <properties>
+                <!-- when you want to publish, flip it -->
+                <module.deploy.skip>false</module.deploy.skip>
+            </properties>
+        </profile>
+    </profiles>
+
+</project>

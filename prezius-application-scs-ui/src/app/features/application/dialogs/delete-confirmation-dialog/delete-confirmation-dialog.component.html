@@ -1,0 +1,11 @@
+<qd-dialog data-test-id="e2e-application-further-info-dialog">
+  <qd-text-section>
+    <qd-text-section-paragraph> {{ 'i18n.delete.dialog.description' | translate }} </qd-text-section-paragraph>
+  </qd-text-section>
+  <qd-dialog-action>
+    <button data-test-id="e2e-btn-cancel-action-delete-dialog" qdButton color="secondary" (click)="close()">
+      {{ 'i18n.delete.dialog.btn.cancel' | translate }}
+    </button>
+    <button data-test-id="e2e-btn-submit-action-delete-dialog" qdButton color="primary" (click)="confirm()">{{ 'i18n.delete.dialog.btn.submit' | translate }}</button>
+  </qd-dialog-action>
+</qd-dialog>

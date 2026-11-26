@@ -1,0 +1,140 @@
+<qd-dialog data-test-id="e2e-application-start-dialog">
+  @if (store.getContentData()) {
+    <qd-page [config]="pageConfig">
+      <qd-section [config]="sectionConfigLicences">
+        <qd-tiles [config]="{ columns: 4 }">
+          @for (option of store.getContentData()['LICENCE']; track option) {
+            <qd-tile [config]="tileConfigLicence">
+              <qd-tile-title>{{ 'i18n.startoption.title.' + option.startOption | translate }}</qd-tile-title>
+              <qd-tile-text-list>{{ 'i18n.startoption.infotext.' + option.startOption | translate }}</qd-tile-text-list>
+              @if (option.existingRegistration !== null) {
+                <qd-tile-text-list>
+                  {{ 'i18n.startoption.registered.at' | translate }} {{ option.existingRegistration.registeredOn | date: 'dd.MM.YYYY' }} <br />
+                  {{ 'i18n.startoption.valid.until' | translate }} {{ option.existingRegistration.expiresOn | date: 'dd.MM.YYYY' }}
+                </qd-tile-text-list>
+              }
+              <qd-tile-button-list>
+                @if (option.startable || (!option.startable && option.blocker.type === 'USER_INPUT_REQUIRED')) {
+                  <button qdButton qdButtonLink color="primary" (click)="createApplication(option)">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                } @else if (!option.startable && option.blocker.type === 'ALREADY_REGISTERED') {
+                  <button qdButton qdButtonLink [disabled]="option.blocker.type === 'ALREADY_REGISTERED'" color="primary">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                }
+
+                @if (isAdditionalTextAvailable(option.startOption)) {
+                  <button qdButton qdButtonLink color="primary" (click)="openAdditionalInfoDialog(option.startOption)">
+                    {{ 'i18n.startoption.button.additionalInfo' | translate }}
+                  </button>
+                }
+                @if (option.existingRegistration && option.blocker.type === 'ALREADY_REGISTERED') {
+                  <button qdButton qdButtonLink color="primary" (click)="redirectToRegistration(option.existingRegistration.id)">
+                    {{ 'i18n.startoption.button.showRegistration' | translate }}
+                  </button>
+                }
+              </qd-tile-button-list>
+            </qd-tile>
+          }
+        </qd-tiles>
+      </qd-section>
+      <qd-section [config]="sectionConfigMark">
+        <qd-tiles [config]="{ columns: 4 }">
+          @for (option of store.getContentData()['MARK']; track option) {
+            <qd-tile [config]="tileConfigMark">
+              <qd-tile-title>{{ 'i18n.startoption.title.' + option.startOption | translate }}</qd-tile-title>
+              <qd-tile-text-list>{{ 'i18n.startoption.infotext.' + option.startOption | translate }}</qd-tile-text-list>
+              @if (option.existingRegistration !== null) {
+                <qd-tile-text-list>
+                  {{ 'i18n.startoption.registered.at' | translate }} {{ option.existingRegistration.registeredOn | date: 'dd.MM.YYYY' }} <br />
+                  {{ 'i18n.startoption.valid.until' | translate }} {{ option.existingRegistration.expiresOn | date: 'dd.MM.YYYY' }}
+                </qd-tile-text-list>
+              }
+              <qd-tile-button-list>
+                @if (option.startable) {
+                  <button qdButton qdButtonLink color="primary" (click)="createApplication(option)">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                } @else if (!option.startable && option.blocker.type === 'ALREADY_REGISTERED') {
+                  <button qdButton qdButtonLink [disabled]="option.blocker.type === 'ALREADY_REGISTERED'" color="primary">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                }
+                @if (isAdditionalTextAvailable(option.startOption)) {
+                  <button qdButton qdButtonLink color="primary" (click)="openAdditionalInfoDialog(option.startOption)">
+                    {{ 'i18n.startoption.button.additionalInfo' | translate }}
+                  </button>
+                }
+              </qd-tile-button-list>
+            </qd-tile>
+          }
+        </qd-tiles>
+      </qd-section>
+      <qd-section [config]="sectionConfigAgreement">
+        <qd-tiles [config]="{ columns: 4 }">
+          @for (option of store.getContentData()['AGREEMENT']; track option) {
+            <qd-tile [config]="tileConfigAgreement">
+              <qd-tile-title>{{ 'i18n.startoption.title.' + option.startOption | translate }}</qd-tile-title>
+              <qd-tile-text-list>{{ 'i18n.startoption.infotext.' + option.startOption | translate }}</qd-tile-text-list>
+              @if (option.existingRegistration !== null) {
+                <qd-tile-text-list>
+                  {{ 'i18n.startoption.registered.at' | translate }} {{ option.existingRegistration.registeredOn | date: 'dd.MM.YYYY' }} <br />
+                  {{ 'i18n.startoption.valid.until' | translate }} {{ option.existingRegistration.expiresOn | date: 'dd.MM.YYYY' }}
+                </qd-tile-text-list>
+              }
+              <qd-tile-button-list>
+                @if (option.startable) {
+                  <button qdButton qdButtonLink color="primary" (click)="createApplication(option)">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                } @else if (!option.startable && option.blocker.type === 'ALREADY_REGISTERED') {
+                  <button qdButton qdButtonLink [disabled]="option.blocker.type === 'ALREADY_REGISTERED'" color="primary">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                }
+                @if (isAdditionalTextAvailable(option.startOption)) {
+                  <button qdButton qdButtonLink color="primary" (click)="openAdditionalInfoDialog(option.startOption)">
+                    {{ 'i18n.startoption.button.additionalInfo' | translate }}
+                  </button>
+                }
+              </qd-tile-button-list>
+            </qd-tile>
+          }
+        </qd-tiles>
+      </qd-section>
+      <qd-section [config]="sectionConfigOthers">
+        <qd-tiles [config]="{ columns: 4 }">
+          @for (option of store.getContentData()['OTHERS']; track option) {
+            <qd-tile [config]="tileConfigCollectiveResponsibilityMarks">
+              <qd-tile-title>{{ 'i18n.startoption.title.' + option.startOption | translate }}</qd-tile-title>
+              <qd-tile-text-list>{{ 'i18n.startoption.infotext.' + option.startOption | translate }}</qd-tile-text-list>
+              @if (option.existingRegistration !== null) {
+                <qd-tile-text-list>
+                  {{ 'i18n.startoption.registered.at' | translate }} {{ option.existingRegistration.registeredOn | date: 'dd.MM.YYYY' }} <br />
+                  {{ 'i18n.startoption.valid.until' | translate }} {{ option.existingRegistration.expiresOn | date: 'dd.MM.YYYY' }}
+                </qd-tile-text-list>
+              }
+              <qd-tile-button-list>
+                @if (option.startable) {
+                  <button qdButton qdButtonLink color="primary" (click)="createApplication(option)">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                } @else if (!option.startable && option.blocker.type === 'ALREADY_REGISTERED') {
+                  <button qdButton qdButtonLink [disabled]="option.blocker.type === 'ALREADY_REGISTERED'" color="primary">
+                    {{ 'i18n.startoption.button.create.application' | translate }}
+                  </button>
+                }
+                @if (isAdditionalTextAvailable(option.startOption)) {
+                  <button qdButton qdButtonLink color="primary" (click)="openAdditionalInfoDialog(option.startOption)">
+                    {{ 'i18n.startoption.button.additionalInfo' | translate }}
+                  </button>
+                }
+              </qd-tile-button-list>
+            </qd-tile>
+          }
+        </qd-tiles>
+      </qd-section>
+    </qd-page>
+  }
+</qd-dialog>

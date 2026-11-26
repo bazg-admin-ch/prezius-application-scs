@@ -1,0 +1,21 @@
+<qd-page [config]="pageConfig()" data-test-id="e2e-applications-overview-container">
+  <!-- Tabs view for EMK employees when feature flag is enabled -->
+  @if ((FF_DFEA_4162_INBOX_AND_PRESET_FILTER$ | async) && overviewStore.isEmployee()) {
+    <qd-page-tabs [config]="pageTabsConfig" data-test-id="e2e-applications-overview-tabs">
+      <qd-page-tab [config]="inboxTabConfig" data-test-id="e2e-inbox-tab">
+        <app-applications-table [config]="inboxTableConfig()" data-test-id="e2e-inbox-table"></app-applications-table>
+      </qd-page-tab>
+      <qd-page-tab [config]="atBusinessPartnerTabConfig" data-test-id="e2e-at-business-partner-tab">
+        <app-applications-table [config]="atBusinessPartnerTableConfig()" data-test-id="e2e-at-business-partner-table"></app-applications-table>
+      </qd-page-tab>
+      <qd-page-tab [config]="allApplicationsTabConfig" data-test-id="e2e-all-applications-tab">
+        <app-applications-table [config]="allApplicationsTableConfig()" data-test-id="e2e-all-applications-table"></app-applications-table>
+      </qd-page-tab>
+    </qd-page-tabs>
+  }
+
+  <!-- Original view for business partners or when feature flag is disabled -->
+  @if ((FF_DFEA_4162_INBOX_AND_PRESET_FILTER$ | async) === false || !overviewStore.isEmployee()) {
+    <app-applications-table qdSectionAdapter [config]="allApplicationsTableConfig()" data-test-id="e2e-applications-table"></app-applications-table>
+  }
+</qd-page>

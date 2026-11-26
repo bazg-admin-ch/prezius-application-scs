@@ -1,0 +1,22 @@
+<qd-dialog data-test-id="e2e-require-user-input-dialog">
+  @if (blockerInfo) {
+    <qd-text-section>
+      <qd-text-section-headline> {{ 'i18n.user.input.requested.' + blockerInfo.infoKey | translate }}</qd-text-section-headline>
+    </qd-text-section>
+  }
+  @if (blockerQuestion) {
+    <qd-text-section>
+      <qd-text-section-headline> {{ 'i18n.user.input.requested.' + blockerQuestion.questionKey | translate }}</qd-text-section-headline>
+    </qd-text-section>
+  }
+  @if (blockerQuestion) {
+    <qd-dialog-action>
+      <button qdButton qdButtonGhost color="secondary" (click)="close(blockerQuestion.no)" data-test-id="e2e-require-user-input-dialog-confirm-button">
+        {{ 'i18n.request.user.input.dialog.close' | translate }}
+      </button>
+      <button qdButton (click)="confirm(blockerQuestion.yes!)" data-test-id="e2e-require-user-input-dialog-confirm-button">
+        {{ 'i18n.request.user.input.dialog.confirm' | translate }}
+      </button>
+    </qd-dialog-action>
+  }
+</qd-dialog>

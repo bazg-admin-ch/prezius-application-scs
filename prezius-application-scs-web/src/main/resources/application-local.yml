@@ -1,0 +1,99 @@
+togglz:
+  features:
+    PREZIUS_TEST_FEATURE_FLAG:
+      enabled: true
+
+jeap:
+  reaction:
+    observer:
+      enabled: false
+  security:
+    oauth2:
+      resourceserver:
+        authorization-server:
+          issuer: "http://localhost:8181"
+          jwk-set-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}/.well-known/jwks.json"
+        system-name: "prezius"
+  web:
+    headers:
+      content-security-policy: "default-src 'self' localhost:* *.admin.ch data:; script-src 'self' 'unsafe-inline' *.admin.ch https://unpkg.com/@oblique/service-navigation-web-component@latest/service-navigation-web-component.js; style-src 'self' 'unsafe-inline'; frame-src 'self' *.admin.ch; img-src 'self' localhost:* *.admin.ch data: blob:;"
+    tls:
+      enabled: false
+  swagger:
+    status: OPEN
+  monitor:
+    actuator:
+      password: "{noop}secret"
+    prometheus:
+      password: "{noop}secret"
+  messaging:
+    kafka:
+      message-type-encryption-disabled: true
+      bootstrapServers: "http://localhost:9092"
+      schemaRegistryUrl: "http://localhost:7781"
+      username: user
+      password: user-secret
+      securityProtocol: SASL_PLAINTEXT
+      set-compatibility-mode-none: true
+    authentication:
+      subscriber:
+        require-signature: false
+
+springdoc:
+  swagger-ui:
+    oauth:
+      client-id: prezius-client
+      client-secret: secret
+
+spring:
+  datasource:
+    url: jdbc:postgresql://localhost:5497/prezius-application-service-db-local
+    username: prezius
+    password: secret
+  flyway:
+    locations: classpath:db/migration/common, classpath:db/migration/with_postgresql, classpath:db/migration/not_prod, classpath:db/migration/dev_and_local
+  security:
+    oauth2:
+      client:
+        registration:
+          prezius-application-service:
+            client-id: "prezius-client"
+            client-secret: "secret"
+            authorization-grant-type: "client_credentials"
+            provider: "default-provider"
+        provider:
+          default-provider:
+            issuer-uri: "${jeap.security.oauth2.resourceserver.authorization-server.issuer}"
+
+frontend:
+  auth:
+    applicationUrl: http://localhost:4297
+    logoutRedirectUri: http://localhost:4297
+    mockPams: true
+    pamsEnvironment: REF
+    useAutoLogin: false
+
+server:
+  port: 8097
+
+adapter:
+  datahub:
+    base-url: "http://localhost:9999"
+    api-url: "${adapter.datahub.base-url}/datahub-businesspartner/api/v4/businesspartner"
+  prezius:
+    register:
+      api-url: "http://localhost:8690/prezius-register"
+      client-id: ${adapter.prezius.client-id}
+    input:
+      api-url: "http://localhost:8086/prezius-input"
+      client-id: ${adapter.prezius.client-id}
+
+prezius-urls:
+  input-service-root-url: http://localhost:4205/prezius-input
+  billing-service-root-url: http://localhost:4203/prezius-billing/
+  analysis-service-root-url: http://localhost:4269/prezius-analysis/
+  reporting-service-root-url: http://localhost:4206/prezius-reporting/
+  matchmaking-service-root-url: http://localhost:4221/prezius-matchmaking/
+  register-service-root-url: http://localhost:4290/prezius-register/
+  order-service-root-url: http://localhost:4200/prezius-order/
+  audit-service-root-url: http://localhost:4265/prezius-audit/

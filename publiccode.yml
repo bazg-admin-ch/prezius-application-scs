@@ -1,0 +1,41 @@
+publiccodeYmlVersion: 0.4.0
+name: prezius-application-scs
+url: https://github.com/bazg-admin-ch/prezius-application-scs
+softwareVersion: "0.3.0"
+platforms:
+  - web
+categories:
+  - business-process-management
+developmentStatus: development
+softwareType: standalone/web
+description:
+  en:
+    shortDescription: Application workflows for precious-metal marks and licences in the Prezius system.
+    longDescription: >-
+      Prezius Application manages applications relating to precious-metal marks and licences
+      for the Swiss Federal Office for Customs and Border Security. Business partners can
+      prepare and submit applications, while authorised staff review submissions, request
+      revisions and approve applications. The service exposes application details, progress
+      and available actions through a web interface and REST APIs, and integrates with the
+      registration and document services.
+    features:
+      - Create, edit and submit draft applications
+      - Review submissions, request revisions and approve applications
+      - Display application progress and available actions
+legal:
+  license: Apache-2.0
+  mainCopyrightOwner: Bundesamt für Zoll und Grenzsicherheit BAZG
+  repoOwner: Bundesamt für Zoll und Grenzsicherheit BAZG
+maintenance:
+  type: internal
+  contacts:
+    - name: ALVA
+      email: alva@bazg.admin.ch
+localisation:
+  localisationReady: true
+  availableLanguages:
+    - de
+    - fr
+    - it
+    - en
+releaseDate: "2026-11-24"

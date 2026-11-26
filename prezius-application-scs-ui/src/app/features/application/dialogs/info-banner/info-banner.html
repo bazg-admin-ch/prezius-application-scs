@@ -1,0 +1,12 @@
+<div id="info-banner-container">
+  <qd-icon [icon]="getIcon()" id="info-banner-icon"></qd-icon>
+  <div id="info-banner-content">
+    <p [innerHTML]="title" id="info-banner-title"></p>
+    <p [innerHTML]="text" id="info-banner-text"></p>
+    @if (hasInlineActionLink()) {
+      <p class="info-banner-inline-link" [innerHTML]="linkText" (click)="selectInlineAction($event)"></p>
+    } @else {
+      <a (click)="linkHandler()" class="info-banner-link">{{ linkText }}</a>
+    }
+  </div>
+</div>

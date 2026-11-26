@@ -1,0 +1,85 @@
+<qd-page [config]="pageConfig()">
+  @if (detailStore.progressBanner() && progressBannerContent()) {
+    <qd-section>
+      <app-info-banner
+        [state]="progressBannerState()"
+        [title]="progressBannerContent()!.title"
+        [text]="progressBannerContent()!.text"
+        [linkText]="progressBannerContent()!.linkText"
+        [linkHandler]="progressBannerContent()!.linkHandler"
+      >
+      </app-info-banner>
+    </qd-section>
+  }
+  @if (isEmkUser() && showDocumentSection()) {
+    <qd-section data-test-id="e2e-detail-button-redirect-to-input" [config]="documentSectionConfig">
+      <button qdButton qdButtonGhost (click)="redirectToInputUi()" [icon]="'linkWeb'">{{ 'i18n.detail.sections.document.btn' | translate }}</button>
+    </qd-section>
+  }
+  @if (detailStore.loadedApplicationDetails()) {
+    <qd-section [config]="applicationDetailsSectionConfig" data-test-id="e2e-detail-application-details-section">
+      <qd-grid [config]="{ columns: 4, columnsMax: 2, disableAutoFill: true }">
+        <div qdColumn="1" data-test-id="e2e-detail-owner-tile-section">
+          <qd-contact-card [contactData]="ownerContactData()" [hasPlaceholders]="false" data-test-id="e2e-detail-owner-tile"></qd-contact-card>
+        </div>
+
+        <div qdColumn="1" data-test-id="e2e-detail-application-details-right-column">
+          @if (showBusinessActivity()) {
+            <div class="gp-business-activity" data-test-id="e2e-detail-application-details-business-activity-row">
+              <qd-input
+                qdColumn="1"
+                [value]="businessActivityDisplay()"
+                [config]="businessActivityInputConfig()"
+                data-test-id="e2e-detail-application-details-business-activity"
+              ></qd-input>
+              @if (canEditDraftDetails()) {
+                <button qdIconButton color="secondary" (click)="openDraftDetailsDialog()" data-test-id="e2e-detail-application-details-edit-button">
+                  <qd-icon icon="pencil"></qd-icon>
+                </button>
+              }
+            </div>
+          }
+
+          <div data-test-id="e2e-detail-affected-mark-licence">
+            @if (showSubjectRegistrationLink()) {
+              <div class="gp-link-label" data-test-id="e2e-detail-registration-detail-type">
+                {{ 'i18n.detail.sections.applicationDetails.affectedMarkOrLicence' | translate }}
+              </div>
+              <button qdButton qdButtonLink color="primary" (click)="openSubjectRegistration()" [icon]="'linkWeb'" data-test-id="e2e-detail-subject-registration-link">
+                {{ 'i18n.detail.application.subjectRegistration' | translate: subjectRegistrationLinkParams() }}
+              </button>
+            }
+            @if (showMarkImageSource()) {
+              <qd-input
+                qdColumn="1"
+                [value]="markImageSourceTranslationKey() | translate"
+                [config]="markImageSourceInputConfig()"
+                data-test-id="e2e-detail-application-details-mark-image-source"
+              ></qd-input>
+            }
+          </div>
+        </div>
+      </qd-grid>
+    </qd-section>
+  } @else {
+    <qd-section data-test-id="e2e-detail-loading-spinner">
+      <qd-spinner></qd-spinner>
+    </qd-section>
+  }
+  @if (detailStore.loadedApplicationProgress()) {
+    <qd-section [config]="progressTableSectionConfig" data-test-id="e2e-detail-progress-table-section">
+      <qd-table [config]="progressTableConfig" [data]="progressData()"></qd-table>
+    </qd-section>
+  } @else {
+    <qd-section data-test-id="e2e-detail-loading-spinner">
+      <qd-spinner></qd-spinner>
+    </qd-section>
+  }
+  @if (!isEmkUser() && primaryAction()) {
+    <div qdPageFooter data-test-id="e2e-detail-gp-floating-action">
+      <button qdButton color="primary" [disabled]="primaryAction()!.isDisabled" (click)="primaryAction()!.handler()" data-test-id="e2e-detail-gp-floating-action-button">
+        {{ primaryAction()!.label | translate }}
+      </button>
+    </div>
+  }
+</qd-page>

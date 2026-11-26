@@ -1,0 +1,141 @@
+openapi: 3.0.1
+info:
+  version: 2.2.0
+  title: Prezius Registration Application Service
+  description: PUBLIC REST API for Registration Application Service
+  contact:
+    name: jEAP
+    url: https://confluence.example.com/display/BLUE/
+    email: jEAP-Community@bit.admin.ch
+externalDocs:
+  description: Blueprint Microservices in Confluence
+  url: https://confluence.example.com/display/JEAP/Blueprint+Microservices
+servers:
+  - url: http://localhost:8097/prezius-application
+    description: Generated server url
+tags:
+  - name: GetApplication
+    description: Application details API
+paths:
+  /public-api/applications/{applicationId}:
+    get:
+      summary: Get an application by ID
+      operationId: getApplication
+      description: Returns a single application.
+      tags:
+        - GetApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationApplicationDto'
+        '404':
+          description: Not Found – application does not exist or is not accessible
+
+components:
+  schemas:
+    ApplicationStatus:
+      type: string
+      enum:
+        - DRAFT
+        - SUBMITTED
+        - CUSTOMER_REVIEW_REQUESTED
+        - AWAITING_CUSTOMER_ACTION
+        - AWAITING_PAYMENT
+        - READY_FOR_APPROVAL
+        - FINAL_REWORK_REQUESTED
+        - APPROVED
+        - CANCELED
+    RegistrationApplicationDto:
+      type: object
+      properties:
+        charactersCombination:
+          type: string
+          maxLength: 255
+        numbersCombination:
+          type: string
+          maxLength: 255
+        markFrameIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        markDescriptorIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        businessPartnerId:
+          type: string
+          example: 1234567890
+        registrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        auditPending:
+          type: boolean
+          description: Whether the application's audit is still pending
+        businessId:
+          type: string
+          description: Business ID of the application
+        submittedAt:
+          type: string
+          format: date
+        markImageSourceRegistrationId:
+          type: string
+          format: uuid
+        subjectRegistrationId:
+          type: string
+          format: uuid
+        subjectRegistrationExpiresOn:
+          type: string
+          format: date
+          description: Expiration date of the subject registration for RENEWAL applications
+        requiredRegistrationId:
+          type: string
+          format: uuid
+        applicationType:
+          $ref: '#/components/schemas/ApplicationType'
+          nullable: true
+      required:
+        - businessPartnerId
+        - status
+        - auditPending
+        - businessId
+        - submittedAt
+    RegistrationDetailType:
+      type: string
+      enum:
+        - RESPONSIBILITY_MARK
+        - MELTERS_MARK
+        - INDIVIDUAL_MELTERS_MARK
+        - ASSAYERS_MARK
+        - COLLECTIVE_RESPONSIBILITY_MARK
+        - MELTERS_LICENCE
+        - INDIVIDUAL_MELTERS_LICENCE
+        - ASSAYER_LICENCE
+        - PURCHASE_LICENCE
+        - PURCHASE_REGISTRATION
+        - ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING
+        - AGREEMENT_TYPE_ONE
+        - AGREEMENT_TYPE_TWO
+      example: MELTERS_LICENCE
+    ApplicationType:
+      type: string
+      enum:
+        - NEW_REGISTRATION
+        - RENEWAL
+        - DELETION

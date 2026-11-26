@@ -1,0 +1,14 @@
+<qd-dialog data-test-id="e2e-deletion-confirmation-dialog">
+  <qd-text-section>
+    <qd-text-section-paragraph [innerHTML]="'i18n.deletion.confirmation.dialog.description' | translate: descriptionParams"></qd-text-section-paragraph>
+  </qd-text-section>
+
+  <qd-dialog-action>
+    <button qdButton qdButtonGhost color="secondary" (click)="onCancel()" data-test-id="e2e-deletion-confirmation-cancel-button">
+      {{ 'i18n.deletion.confirmation.dialog.btn.cancel' | translate }}
+    </button>
+    <button qdButton color="primary" [disabled]="isLoading()" (click)="onSubmit()" data-test-id="e2e-deletion-confirmation-submit-button">
+      {{ 'i18n.deletion.confirmation.dialog.btn.submit' | translate }}
+    </button>
+  </qd-dialog-action>
+</qd-dialog>

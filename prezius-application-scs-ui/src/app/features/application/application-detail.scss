@@ -1,0 +1,25 @@
+.gp-business-activity {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+
+  button {
+    margin-top: -0.5rem;
+  }
+
+  qd-input {
+    flex: 0 1 auto;
+    width: auto;
+  }
+}
+
+qd-contact-card {
+  width: 100%;
+}
+
+.gp-link-label {
+  color: #757575;
+  font-size: 0.875rem;
+  font-weight: 500;
+  line-height: 1.25rem;
+}

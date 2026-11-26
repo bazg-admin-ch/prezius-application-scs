@@ -1,0 +1,46 @@
+<qd-dialog>
+  <form [formGroup]="form">
+    <qd-radio-buttons [formControlName]="'decisionRadioButtons'" [config]="radioButtonConfig()"></qd-radio-buttons>
+    @if (showMarkAttributes()) {
+      <qd-grid [config]="{ columns: 3, disableAutoFill: true }" data-testid="mark-attributes">
+        <qd-section qdColumn="2" [config]="attributesSectionConfig">
+          <qd-input formControlName="charactersCombination" [config]="charactersConfig"></qd-input>
+          <qd-input formControlName="numbersCombination" [config]="numbersConfig"></qd-input>
+          @if (markAttributeResources.optionsLoading()) {
+            <qd-spinner></qd-spinner>
+          } @else if (markAttributeResources.optionsError()) {
+            <p role="alert">{{ 'i18n.markAttributes.optionsError' | translate }}</p>
+            <button qdButton type="button" (click)="retryMarkAttributes()">{{ 'i18n.markAttributes.retry' | translate }}</button>
+          } @else {
+            <qd-filter data-testid="mark-descriptors" [filterData]="descriptorConfig()" (valueChange)="updateMarkSelection('markDescriptorIds', $event)"></qd-filter>
+            <qd-filter data-testid="mark-frames" [filterData]="frameConfig()" (valueChange)="updateMarkSelection('markFrameIds', $event)"></qd-filter>
+          }
+        </qd-section>
+        <qd-section qdColumn="1" [config]="imageSectionConfig">
+          @if (markAttributeResources.imageLoading()) {
+            <qd-spinner></qd-spinner>
+          } @else if (markAttributeResources.imageError()) {
+            <p role="alert">{{ 'i18n.markAttributes.imageError' | translate }}</p>
+            <button qdButton type="button" (click)="retryMarkAttributes()">{{ 'i18n.markAttributes.retry' | translate }}</button>
+          } @else if (markAttributeResources.imageMissing()) {
+            <p>{{ 'i18n.markAttributes.noImage' | translate }}</p>
+          } @else if (markAttributeResources.imageUrl(); as imageUrl) {
+            <qd-image data-testid="mark-image" [primarySrc]="imageUrl" [primaryAlt]="'i18n.markAttributes.image' | translate"></qd-image>
+          }
+        </qd-section>
+      </qd-grid>
+    }
+    @if (showDocumentsCheckboxes()) {
+      <qd-table [config]="documentsTableConfig" [data]="documentsTableData()" (selectedRowsOutput)="onDocumentsTableSelectionChange($event)"></qd-table>
+    }
+    @if (showTextArea()) {
+      <qd-textarea [formControlName]="'textArea'" [config]="textAreaConfig"></qd-textarea>
+    }
+  </form>
+  <qd-dialog-action>
+    <button qdButton color="secondary" (click)="close()">
+      {{ 'i18n.actions.dialog.btn.cancel' | translate }}
+    </button>
+    <button qdButton color="primary" [disabled]="confirmBtnDisabled()" (click)="confirm()">{{ 'i18n.actions.dialog.btn.confirm' | translate }}</button>
+  </qd-dialog-action>
+</qd-dialog>

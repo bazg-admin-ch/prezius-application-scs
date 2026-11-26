@@ -1,0 +1,20 @@
+<qd-dialog data-test-id="e2e-application-further-info-dialog">
+  <qd-text-section>
+    <qd-text-section-paragraph> {{ 'i18n.further-info.dialog.description.1' | translate }} </qd-text-section-paragraph>
+    <qd-text-section-paragraph> {{ 'i18n.further-info.dialog.description.2' | translate }} </qd-text-section-paragraph>
+    <qd-text-section-headline> {{ 'i18n.further-info.dialog.description.3' | translate }} </qd-text-section-headline>
+    <!-- needs because \n doesnt work in text-section -->
+    <qd-text-section-paragraph></qd-text-section-paragraph>
+    <qd-text-section-paragraph> {{ 'i18n.further-info.dialog.description.4' | translate }} </qd-text-section-paragraph>
+    <qd-text-section-paragraph> {{ 'i18n.further-info.dialog.description.5' | translate }} </qd-text-section-paragraph>
+    @if (!isAssayerOrMelters()) {
+      <qd-text-section-paragraph>
+        {{ 'i18n.further-info.dialog.description.6' | translate }} <b>{{ 'i18n.further-info.dialog.description.7' | translate }}</b
+        >{{ 'i18n.further-info.dialog.description.8' | translate }}
+      </qd-text-section-paragraph>
+      <!-- needs because \n doesnt work in text-section -->
+      <qd-text-section-paragraph></qd-text-section-paragraph>
+    }
+    <qd-text-section-paragraph> {{ 'i18n.further-info.dialog.description.9' | translate }} </qd-text-section-paragraph>
+  </qd-text-section>
+</qd-dialog>

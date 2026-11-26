@@ -1,0 +1,1441 @@
+openapi: 3.0.1
+info:
+  version: 1.0.0
+  title: Prezius Registration Application Service
+  description: REST API for Prezius Registration Application Service
+  contact:
+    name: jEAP
+    url: https://confluence.example.com/display/BLUE/
+    email: jEAP-Community@bit.admin.ch
+externalDocs:
+  description: Blueprint Microservices in Confluence
+  url: https://confluence.example.com/display/JEAP/Blueprint+Microservices
+servers:
+  - url: http://localhost:8097/prezius-application
+    description: Generated server url
+tags:
+  - name: Mark Attributes
+    description: The API to get selectable mark frames and descriptors
+  - name: ApplicationStartOptions
+    description: The API to get application start options
+  - name: CreateApplication
+    description: The API to create applications
+  - name: Simulation
+    description: The API to simulate actions
+  - name: ApplicationStatusTransition
+    description: The API to change the application status
+  - name: DeleteDraftApplication
+    description: The API to delete draft applications
+  - name: GetApplicationDetails
+    description: The API to get application details
+  - name: GetMarkImage
+    description: The API to get the mark image of an application
+  - name: SearchApplications
+    description: The API to search applications
+paths:
+  /ui-api/mark-frames:
+    get:
+      operationId: getMarkFrames
+      summary: Get selectable mark frames
+      tags:
+        - Mark Attributes
+      responses:
+        '200':
+          description: List of mark frames
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TranslatedItemDto'
+        '401':
+          description: Authentication required
+        '403':
+          description: Mark licence application update role required
+        '500':
+          description: Mark frames could not be retrieved
+  /ui-api/mark-descriptors:
+    get:
+      operationId: getMarkDescriptors
+      summary: Get selectable mark descriptors
+      tags:
+        - Mark Attributes
+      responses:
+        '200':
+          description: List of mark descriptors
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/TranslatedItemDto'
+        '401':
+          description: Authentication required
+        '403':
+          description: Mark licence application update role required
+        '500':
+          description: Mark descriptors could not be retrieved
+  /ui-api/application-start-options:
+    get:
+      summary: Get application start options
+      tags:
+        - ApplicationStartOptions
+      responses:
+        '200':
+          description: List of application start options
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationStartOptionsResponseDto'
+        '403':
+          description: Not allowed to call this endpoint
+  /ui-api/applications:
+    post:
+      summary: Create a new application in status DRAFT
+      tags:
+        - CreateApplication
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateApplicationRequestDto'
+      responses:
+        '201':
+          description: Application created successfully
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  id:
+                    type: string
+                    format: uuid
+                    description: id of the newly created application
+        '400':
+          description: Invalid request body
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: "Missing or invalid 'registrationDetailType'"
+        '403':
+          description: Businesspartner is not allowed to call this endpoint
+        '422':
+          description: Cannot create application due to unmet precondition
+          content:
+            text/plain:
+              schema:
+                type: string
+                example: 'Missing licence MELTERS_LICENCE'
+    get:
+      summary: The UI API for retrieving applications
+      tags:
+        - SearchApplications
+      operationId: searchApplications
+      description: |
+        Depending on who is authenticated, we get different sets of applications.
+        For employees we get all applications; for a business partner we get only their own.
+      parameters:
+        - name: filter
+          in: query
+          description: QdFilter as JSON string
+          schema:
+            type: string
+        - name: sort
+          in: query
+          description: Sorting criteria
+          schema:
+            type: string
+        - name: pageIndex
+          in: query
+          description: Zero-based page index
+          schema:
+            type: integer
+            default: 0
+        - name: pageSize
+          in: query
+          description: Number of items per page
+          schema:
+            type: integer
+            default: 10
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#read
+            - prezius_@agreement-application_#read
+            - prezius_@application_#read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApplicationsPageResponseDto'
+
+  /ui-api/applications/{applicationId}:
+    get:
+      summary: Get an application by ID
+      tags:
+        - GetApplicationDetails
+      operationId: getApplication
+      description: |
+        Returns a single application. Employees see any application;
+        business partners see only their own.
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#read
+            - prezius_@agreement-application_#read
+            - prezius_@application_#read
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ApplicationDetailsDto'
+        '401':
+          description: Unauthorized
+        '403':
+          description: Forbidden – not allowed to access this application
+        '404':
+          description: Not Found – application does not exist or is not accessible
+
+    delete:
+      summary: Delete an application in DRAFT
+      tags:
+        - DeleteDraftApplication
+      operationId: deleteDraftApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#delete
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/actions:
+    get:
+      summary: Retrieve all UI actions available for the given application
+      tags:
+        - GetApplicationDetails
+      operationId: getApplicationActions
+      parameters:
+        - name: applicationId
+          in: path
+          description: UUID of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#read
+            - prezius_@agreement-application_#read
+            - prezius_@application_#read
+      responses:
+        '200':
+          description: A list of actions with metadata for rendering buttons
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetActionListResponseDto'
+
+  /ui-api/applications/{applicationId}/application-details:
+    put:
+      tags:
+        - UpdateApplication
+      summary: Update draft-only details of an application
+      description: |
+        Updates the fields markImageSourceRegistrationId, markImageSourceType and businessActivity.
+        This operation is only allowed while the application is in status DRAFT.
+      operationId: updateApplicationDraftDetails
+      parameters:
+        - name: applicationId
+          in: path
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                markImageSourceRegistrationId:
+                  type: string
+                  format: uuid
+                  description: Identifier of the registration that is the mark image source
+                  example: "a3f2c7d1-1b2c-4e5f-9a10-112233445566"
+                markImageSourceType:
+                  type: string
+                  enum:
+                    - UPLOAD
+                    - FROM_EXISTING_REGISTRATION
+                businessActivity:
+                  type: string
+                  example: Juwelier
+                businessActivityTypes:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/BusinessActivityType'
+            examples:
+              example:
+                value:
+                  markImageSourceRegistrationId: "a3f2c7d1-1b2c-4e5f-9a10-112233445566"
+                  markImageSourceType: "UPLOAD"
+                  businessActivity: "IMPORT_EXPORT"
+      responses:
+        '204':
+          description: Updated successfully (no content)
+        '404':
+          description: Not Found – application does not exist or is not accessible
+
+  /ui-api/applications/{applicationId}/progress:
+    get:
+      summary: Retrieve progress steps and optional banner for an application
+      tags:
+        - GetApplicationDetails
+      operationId: getApplicationProgress
+      parameters:
+        - name: applicationId
+          in: path
+          description: UUID of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#read
+            - prezius_@agreement-application_#read
+            - prezius_@application_#read
+      responses:
+        '200':
+          description: Progress details plus optional infobanner
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/GetApplicationProgressDto'
+
+  /ui-api/applications/{applicationId}/mark-image:
+    get:
+      summary: Get the mark image of an application
+      description: Returns the last uploaded MARK_IMAGE document of the application with its original content type.
+      tags:
+        - GetMarkImage
+      operationId: getMarkImage
+      parameters:
+        - name: applicationId
+          in: path
+          description: UUID of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#update
+      responses:
+        '200':
+          description: The mark image file
+          content:
+            '*/*':
+              schema:
+                type: string
+                format: binary
+        '401':
+          description: Unauthorized
+        '403':
+          description: Not allowed to read the mark image
+        '404':
+          description: Not Found – application has no mark image
+
+  /ui-api/applications/{applicationId}/transitions/cancel:
+    post:
+      summary: Cancel an application
+      tags:
+        - ApplicationStatusTransition
+      operationId: cancelApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Reason for canceling the application
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                canceledReason:
+                  type: string
+                  description: Explanation why the application is canceled
+              required:
+                - canceledReason
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#update
+            - prezius_@agreement-application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/status/submitted:
+    put:
+      summary: Mark application as submitted
+      tags:
+        - ApplicationStatusTransition
+      operationId: submitApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/transitions/request-revision:
+    post:
+      summary: Request customer review or final rework for an application
+      tags:
+        - ApplicationStatusTransition
+      operationId: requestRevision
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      requestBody:
+        description: Reason and target status for requesting a revision
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                reason:
+                  type: string
+                  description: Explanation why revision is requested
+                documentsToReupload:
+                  type: array
+                  minItems: 1
+                  items:
+                    $ref: '#/components/schemas/RejectedDocumentDto'
+                  description: documents (with their file names) to reupload
+              required:
+                - reason
+                - documentsToReupload
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#update
+            - prezius_@agreement-application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/transitions/accept:
+    post:
+      summary: Accept application
+      tags:
+        - ApplicationStatusTransition
+      operationId: acceptApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#update
+            - prezius_@agreement-application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/transitions/complete-customer-actions:
+    post:
+      summary: Complete pending customer actions
+      tags:
+        - ApplicationStatusTransition
+      operationId: completeCustomerActions
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/transitions/submit-for-approval:
+    post:
+      summary: Submit deletion application for approval
+      tags:
+        - ApplicationStatusTransition
+      operationId: submitForApproval
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/applications/{applicationId}/transitions/approve:
+    post:
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/ApproveApplicationRequestDto'
+      summary: Approve an application
+      tags:
+        - ApplicationStatusTransition
+      operationId: approveApplication
+      parameters:
+        - name: applicationId
+          in: path
+          description: Identifier of the application
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@marklicence-application_#update
+            - prezius_@agreement-application_#update
+      responses:
+        '204':
+          description: No Content
+        '409':
+          description: Conflict – invalid status transition
+          content:
+            text/plain:
+              schema:
+                type: string
+
+  /ui-api/available-mark-image-source-registrations:
+    get:
+      summary: Get available registrations that can be used as a mark image source
+      description: >
+        Returns registrations that are currently available to be selected as a mark image source
+        when creating a new application of the given registration detail type.
+        Availability means:
+        - registration belongs to the same business partner
+        - registration is active
+        - registration type is allowed by backend policy for the given registrationDetailType
+        - registration is not already used as a mark image source by another registration
+      tags:
+        - AvailableMarkImageSourceRegistrations
+      operationId: getAvailableMarkImageSourceRegistrations
+      parameters:
+        - name: applicationRegistrationDetailType
+          in: query
+          required: true
+          description: >
+            Registration detail type of the application being created.
+            The backend determines which registration types are allowed as mark image sources.
+          schema:
+            $ref: '#/components/schemas/RegistrationDetailType'
+
+      responses:
+        "200":
+          description: List of available mark image source registrations
+          content:
+            application/json:
+              schema:
+                type: object
+                required:
+                  - registrations
+                properties:
+                  registrations:
+                    type: array
+                    items:
+                      type: object
+                      required:
+                        - id
+                        - registrationDetailType
+                        - registrationNumber
+                      properties:
+                        id:
+                          type: string
+                          format: uuid
+                          description: ID of the registration
+                        businessId:
+                          type: string
+                          description: BusinessId of the registration
+                          example: PMPR-999992
+                        registrationDetailType:
+                          $ref: '#/components/schemas/RegistrationDetailType'
+  /ui-api/businesspartners:
+    get:
+      summary: Retrieve business partners
+      tags:
+        - GetBusinessPartners
+      description: Returns all business partners
+      operationId: getAllBusinessPartners
+      responses:
+        '200':
+          description: List of all business partners
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BusinessPartnerDto'
+  /ui-api/registration-references/{registrationId}:
+    get:
+      summary: Get a registration reference by ID
+      tags:
+        - GetRegistrationReference
+      operationId: getRegistrationReference
+      description: Returns the registration reference data (businessId, registrationDetailType) for a given registration ID.
+      parameters:
+        - name: registrationId
+          in: path
+          description: Identifier of the registration
+          required: true
+          schema:
+            type: string
+            format: uuid
+      security:
+        - bearerAuth:
+            - prezius_@application_#read
+            - prezius_@application_#create
+      responses:
+        '200':
+          description: Success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RegistrationReferenceDto'
+        '401':
+          description: Unauthorized
+        '404':
+          description: Not Found – registration reference does not exist
+  /ui-api/service-urls:
+    get:
+      tags:
+        - Service URLs
+      summary: Get URLs of related services
+      operationId: getServiceUrls
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  preziusInputServiceBaseUrl:
+                    type: string
+                  preziusRegisterServiceBaseUrl:
+                    type: string
+                  preziusMatchmakingServiceBaseUrl:
+                    type: string
+                  preziusBillingServiceBaseUrl:
+                    type: string
+                  preziusReportingServiceBaseUrl:
+                    type: string
+                  preziusOrderServiceBaseUrl:
+                    type: string
+                  preziusAnalysisServiceBaseUrl:
+                    type: string
+                  preziusAuditServiceBaseUrl:
+                    type: string
+
+components:
+  schemas:
+    ApproveApplicationRequestDto:
+      type: object
+      properties:
+        charactersCombination:
+          type: string
+          maxLength: 255
+        numbersCombination:
+          type: string
+          maxLength: 255
+        markFrameIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+        markDescriptorIds:
+          type: array
+          items:
+            type: string
+            format: uuid
+    TranslatedItemDto:
+      type: object
+      required:
+        - id
+        - de
+        - en
+        - fr
+        - it
+      properties:
+        id:
+          type: string
+          format: uuid
+        de:
+          type: string
+        en:
+          type: string
+        fr:
+          type: string
+        it:
+          type: string
+    ApplicationStartOptionsResponseDto:
+      type: object
+      properties:
+        startOptions:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationStartOptionDto'
+      required:
+        - startOptions
+    ApplicationStartOptionDto:
+      type: object
+      properties:
+        startOption:
+          type: string
+          enum:
+            - RESPONSIBILITY_MARK
+            - COLLECTIVE_RESPONSIBILITY_MARK
+            - MELTERS_LICENCE_AND_MARK
+            - ADDITIONAL_MELTERS_MARK
+            - INDIVIDUAL_MELTERS_LICENCE_AND_MARK
+            - ADDITIONAL_INDIVIDUAL_MELTERS_MARK
+            - ASSAYER_LICENCE_AND_MARK
+            - ADDITIONAL_ASSAYER_MARK
+            - PURCHASE_LICENCE_OR_REGISTRATION
+            - ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING
+            - AGREEMENT_TYPE_ONE
+            - AGREEMENT_TYPE_TWO
+          description: Application start option that can be selected.
+          example: ADDITIONAL_MELTER_MARK
+        uniqueRegistrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+        registrationType:
+          $ref: '#/components/schemas/RegistrationType'
+        startable:
+          type: boolean
+          description: Whether the registration detail type of this option can be started immediately
+          example: false
+        blocker:
+          $ref: '#/components/schemas/ApplicationStartBlockerDto'
+        existingRegistration:
+          $ref: '#/components/schemas/ExistingRegistrationDto'
+      required:
+        - optionType
+        - registrationDetailType
+        - registrationType
+        - isStartable
+        - existingRegistration
+
+    ApplicationStartBlockerDto:
+      type: object
+      description: Reason why the application cannot be started
+      oneOf:
+        - $ref: '#/components/schemas/UserInputRequiredBlockerDto'
+        - $ref: '#/components/schemas/AlreadyRegisteredBlockerDto'
+        - $ref: '#/components/schemas/MissingRequiredRegistrationBlockerDto'
+
+    AlreadyRegisteredBlockerDto:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [ ALREADY_REGISTERED ]
+          default: ALREADY_REGISTERED
+          readOnly: true
+      required:
+        - type
+    MissingRequiredRegistrationBlockerDto:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [ MISSING_REQUIRED_REGISTRATION ]
+          default: MISSING_REQUIRED_REGISTRATION
+          readOnly: true
+        missingRegistrationType:
+          $ref: '#/components/schemas/RegistrationType'
+        missingRegistrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+      required:
+        - type
+        - missingRegistrationType
+        - missingRegistrationDetailType
+    UserInputRequiredBlockerDto:
+      type: object
+      properties:
+        type:
+          type: string
+          enum: [ USER_INPUT_REQUIRED ]
+          default: USER_INPUT_REQUIRED
+          readOnly: true
+        questionKey:
+          type: string
+          description: Translation key for the user question
+          example: "question.has_commercial_register"
+        "yes":
+          $ref: '#/components/schemas/UserInputOptionDto'
+        "no":
+          $ref: '#/components/schemas/UserInputOptionDto'
+      required:
+        - type
+        - questionKey
+        - "yes"
+        - "no"
+    UserInputOptionDto:
+      oneOf:
+        - $ref: '#/components/schemas/UserInputOptionApplicationStartDto'
+        - $ref: '#/components/schemas/UserInputOptionInfoDto'
+        - $ref: '#/components/schemas/UserInputOptionQuestionDto'
+    UserInputOptionApplicationStartDto:
+      type: object
+      description: Input option that will start an application
+      required:
+        - type
+        - registrationDetailType
+      properties:
+        type:
+          type: string
+          default: APPLICATION_START
+          readOnly: true
+        registrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+    UserInputOptionInfoDto:
+      type: object
+      description: Input option that will result in displaying an information
+      required:
+        - type
+        - infoKey
+      properties:
+        type:
+          type: string
+          default: INFO
+          readOnly: true
+        infoKey:
+          type: string
+          description: i18n key of the displayed information
+    UserInputOptionQuestionDto:
+      type: object
+      description: Input option that will result in displaying an information
+      required:
+        - type
+        - questionKey
+      properties:
+        type:
+          type: string
+          default: QUESTION
+          readOnly: true
+        questionKey:
+          type: string
+          description: Translation key for the user question
+          example: "question.should_start_assayer_licence_application"
+        "yes":
+          $ref: '#/components/schemas/UserInputOptionDto'
+        "no":
+          $ref: '#/components/schemas/UserInputOptionDto'
+    ExistingRegistrationDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        type:
+          $ref: '#/components/schemas/RegistrationType'
+        expiresOn:
+          type: string
+          format: date
+        registeredOn:
+          type: string
+          format: date
+      required:
+        - id
+        - type
+        - expiresOn
+        - registeredOn
+
+    RegistrationType:
+      type: string
+      enum:
+        - MARK
+        - LICENCE
+        - AGREEMENT
+    ApplicationType:
+      type: string
+      enum:
+        - NEW_REGISTRATION
+        - RENEWAL
+        - DELETION
+    RegistrationDetailType:
+      type: string
+      enum:
+        - RESPONSIBILITY_MARK
+        - MELTERS_MARK
+        - INDIVIDUAL_MELTERS_MARK
+        - ASSAYERS_MARK
+        - COLLECTIVE_RESPONSIBILITY_MARK
+        - MELTERS_LICENCE
+        - INDIVIDUAL_MELTERS_LICENCE
+        - ASSAYER_LICENCE
+        - PURCHASE_LICENCE
+        - PURCHASE_REGISTRATION
+        - ADDITIONAL_LICENCE_FOR_TRADING_IN_BANKING
+        - AGREEMENT_TYPE_ONE
+        - AGREEMENT_TYPE_TWO
+      example: MELTERS_LICENCE
+    GetApplicationsPageResponseDto:
+      type: object
+      properties:
+        content:
+          type: array
+          items:
+            $ref: '#/components/schemas/ApplicationListItemDto'
+        pageNumber:
+          type: integer
+          description: Current page number (zero-based)
+          example: 0
+        pageSize:
+          type: integer
+          description: Number of items per page
+          example: 10
+        totalElements:
+          type: integer
+          description: Total number of elements
+          example: 100
+        totalPages:
+          type: integer
+          description: Total number of pages
+          example: 10
+      required:
+        - content
+        - pageNumber
+        - pageSize
+        - totalElements
+        - totalPages
+
+    ApplicationDetailsDto:
+      type: object
+      properties:
+        applicationType:
+          $ref: '#/components/schemas/ApplicationType'
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        auditStatus:
+          $ref: '#/components/schemas/AuditStatus'
+        submittedAt:
+          type: string
+          format: date
+        registrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+        requiredDocuments:
+          type: array
+          description: List of all documents, that are required up to the current documentGate
+          items:
+            $ref: '#/components/schemas/RequiredDocumentDto'
+        businessPartner:
+          $ref: '#/components/schemas/BusinessPartnerDto'
+        businessId:
+          type: string
+          description: Business ID in format JJMMTT-PMAP-00-XXXXXX
+          example: 260123-PMAP-00-123456
+        invoiceDocumentLink:
+          type: string
+          format: uri
+          description: Link to the invoice document in Chartera Output
+        businessActivity:
+          type: string
+        businessActivityTypes:
+          type: array
+          items:
+            $ref: '#/components/schemas/BusinessActivityType'
+        markImageSource:
+          $ref: '#/components/schemas/MarkImageSource'
+        markImageSourceRegistrationId:
+          type: string
+          format: uuid
+        subjectRegistrationId:
+          type: string
+          format: uuid
+          description: ID of the subject registration (for RENEWAL and DELETION applications)
+      required:
+        - applicationType
+        - status
+        - submittedAt
+        - registrationDetailType
+        - requiredDocumentTypes
+        - businessPartner
+        - businessId
+
+    ApplicationListItemDto:
+      type: object
+      required:
+        - id
+        - applicationType
+        - registrationDetailType
+        - submittedAt
+        - status
+        - businessPartnerId
+        - businessPartnerName
+        - businessId
+      properties:
+        id:
+          type: string
+          format: uuid
+        applicationType:
+          $ref: '#/components/schemas/ApplicationType'
+        registrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
+        submittedAt:
+          type: string
+          format: date
+        status:
+          $ref: '#/components/schemas/ApplicationStatus'
+        businessPartnerId:
+          type: string
+          example: 1000131417
+        businessPartnerName:
+          type: string
+          example: Rolex
+        businessId:
+          type: string
+          description: Business ID in format JJMMTT-PMAP-00-XXXXXX
+          example: 260123-PMAP-00-123456
+        subjectRegistrationId:
+          type: string
+          format: uuid
+          description: ID of the subject registration (for RENEWAL and DELETION applications)
+
+    BusinessActivityType:
+      type: string
+      enum:
+        - FACTORY
+        - WORKSHOP
+        - WHOLESALE
+        - RETAIL
+
+    MarkImageSource:
+      type: string
+      enum:
+        - UPLOAD
+        - FROM_EXISTING_REGISTRATION
+
+    ApplicationStatus:
+      type: string
+      enum:
+        - DRAFT
+        - SUBMITTED
+        - CUSTOMER_REVIEW_REQUESTED
+        - AWAITING_CUSTOMER_ACTION
+        - AWAITING_PAYMENT
+        - READY_FOR_APPROVAL
+        - FINAL_REWORK_REQUESTED
+        - APPROVED
+        - CANCELLED
+
+    AuditStatus:
+      type: string
+      enum:
+        - PENDING
+        - COMPLETED
+        - NOT_NEEDED
+
+    BusinessPartnerDto:
+      type: object
+      required:
+        - id
+      properties:
+        id:
+          type: string
+          example: 1000143862
+        name:
+          type: string
+          example: Rolex
+        addressStreet:
+          type: string
+          example: Teststrasse 12
+        zipCode:
+          type: string
+          example: 8952
+        city:
+          type: string
+          example: Schlieren
+        phoneNumber:
+          type: string
+          example: +41 123456789
+        email:
+          type: string
+          example: rolex@test.ch
+        addressCountry:
+          type: string
+          example: CH
+
+    GetActionListResponseDto:
+      type: object
+      properties:
+        statusChangeActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/StatusChangeActionItemDto'
+        otherActions:
+          type: array
+          items:
+            $ref: '#/components/schemas/OtherActionItemDto'
+      required:
+        - statusChangeActions
+        - otherActions
+
+    StatusChangeActionItemDto:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Internal identifier of the action
+          enum:
+            - SUBMIT
+            - REQUEST_REVISION
+            - ACCEPT
+            - SUBMIT_FOR_APPROVAL
+            - COMPLETE_CUSTOMER_ACTIONS
+            - APPROVE
+            - CANCEL
+          example: ACCEPT
+        targetStatus:
+          $ref: '#/components/schemas/ApplicationStatus'
+        enabled:
+          type: boolean
+          description: Whether the button is enabled
+        disabledReasonKey:
+          $ref: '#/components/schemas/ViolatedReasonType'
+      required:
+        - key
+        - targetStatus
+        - enabled
+
+    OtherActionItemDto:
+      type: object
+      properties:
+        key:
+          type: string
+          description: Internal identifier of the action
+          enum:
+            - EDIT_DOCUMENTS
+            - DELETE_APPLICATION
+          example: EDIT_DOCUMENTS
+      required:
+        - key
+        - enabled
+
+    GetApplicationProgressDto:
+      type: object
+      properties:
+        banner:
+          $ref: '#/components/schemas/ProgressBannerDto'
+        steps:
+          type: array
+          description: Ordered list of progress steps
+          items:
+            $ref: '#/components/schemas/ProgressStepDto'
+        applicationType:
+          $ref: '#/components/schemas/ApplicationType'
+          description: The type of the application, used by the UI for i18n key selection
+      required:
+        - steps
+        - applicationType
+
+    ProgressBannerDto:
+      type: object
+      description: Information banner (message + styling) for the current application state
+      properties:
+        applicationStatus:
+          $ref: '#/components/schemas/ApplicationStatus'
+        state:
+          type: string
+          description: Logical banner state for UI rendering
+          enum:
+            - READY_FOR_USER_ACTION
+            - AWAITING_COUNTERPART_ACTION
+            - PRECONDITIONS_NOT_MET
+            - APPROVED
+            - CANCELED
+        comment:
+          type: string
+          example: Bitte Handelsregisterauszug statt Stromrechnung hochladen
+          description: Additional information provided by the employee, e.g. reason of why the application was moved to CUSTOMER_REVIEW_REQUESTED
+        requirementsNotMetReason:
+          type: string
+          description: Reason explaining why the application cannot proceed automatically
+          enum:
+            - DOCUMENTS_REQUIRED
+            - OUTSTANDING_PAYMENT
+            - AUDIT_PENDING
+        missingDocuments:
+          type: array
+          description: Ordered list of progress steps
+          items:
+            $ref: '#/components/schemas/DocumentType'
+        expiresOn:
+          type: string
+          format: date
+          description: New expiration date of the renewed registration, only present for RENEWAL applications in APPROVED status
+      required:
+        - applicationStatus
+        - state
+
+    ProgressStepDto:
+      type: object
+      properties:
+        labelKey:
+          type: string
+          description: i18n key for the step label
+          example: firstReview
+        stepState:
+          type: string
+          description: Visual state of the step
+          enum:
+            - completed
+            - active
+            - upcoming
+        changedAt:
+          type: string
+          format: date-time
+          description: Timestamp when this step last changed
+      required:
+        - labelKey
+        - stepState
+        - changedAt
+
+    RequiredDocumentDto:
+      type: object
+      properties:
+        id:
+          type: string
+          format: uuid
+        documentType:
+          $ref: '#/components/schemas/DocumentType'
+        fulfilled:
+          type: boolean
+        fileNames:
+          type: array
+          description: Names of the files uploaded for this document
+          items:
+            type: string
+      required:
+        - documentType
+        - uploaded
+
+    RejectedDocumentDto:
+      type: object
+      properties:
+        documentId:
+          type: string
+          format: uuid
+          description: id of the document status tracker to reupload
+        fileNames:
+          type: array
+          items:
+            type: string
+          description: names of the files to reject for this document, can be empty to reject the whole document type
+      required:
+        - documentId
+        - fileNames
+
+    DocumentType:
+      type: string
+      enum:
+        - EXTRACT_OF_COMMERCIAL_REGISTER
+        - MARK_IMAGE
+        - PHYSICAL_MARK_IMAGE
+        - APPLICATION_FORM
+        - PROOFS_APPLICATION_FORM
+    ViolatedReasonType:
+      type: string
+      enum:
+        - WRONG_ACTOR_TYPE
+        - MISSING_DOCUMENTS
+        - INVOICE_NOT_PAID
+        - INVOICE_ALREADY_PAID
+        - AUDIT_PENDING
+
+    MarkImageSourceType:
+      type: string
+      enum:
+        - FROM_EXISTING_REGISTRATION
+        - UPLOAD
+
+    CreateApplicationRequestDto:
+      type: object
+      required:
+        - applicationType
+      properties:
+        applicationType:
+          $ref: '#/components/schemas/ApplicationType'
+      discriminator:
+        propertyName: applicationType
+        mapping:
+          NEW_REGISTRATION: '#/components/schemas/CreateNewRegistrationApplicationRequestDto'
+          RENEWAL: '#/components/schemas/CreateRenewalApplicationRequestDto'
+          DELETION: '#/components/schemas/CreateDeletionApplicationRequestDto'
+
+    CreateNewRegistrationApplicationRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateApplicationRequestDto'
+        - type: object
+          required:
+            - registrationDetailType
+          properties:
+            registrationDetailType:
+              $ref: '#/components/schemas/RegistrationDetailType'
+            businessActivity:
+              type: string
+              example: Atelier
+            businessActivityTypes:
+              type: array
+              items:
+                $ref: '#/components/schemas/BusinessActivityType'
+            markImageSourceRegistrationId:
+              type: string
+              format: uuid
+            markImageSourceType:
+              $ref: '#/components/schemas/MarkImageSourceType'
+
+    CreateRenewalApplicationRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateApplicationRequestDto'
+        - type: object
+          required:
+            - subjectRegistrationId
+          properties:
+            subjectRegistrationId:
+              type: string
+              format: uuid
+            businessActivity:
+              type: string
+              example: Atelier
+            businessActivityTypes:
+              type: array
+              items:
+                $ref: '#/components/schemas/BusinessActivityType'
+
+    CreateDeletionApplicationRequestDto:
+      allOf:
+        - $ref: '#/components/schemas/CreateApplicationRequestDto'
+        - type: object
+          required:
+            - subjectRegistrationId
+          properties:
+            subjectRegistrationId:
+              type: string
+              format: uuid
+    RegistrationReferenceDto:
+      type: object
+      required:
+        - registrationId
+        - businessId
+        - registrationDetailType
+      properties:
+        registrationId:
+          type: string
+          format: uuid
+        businessId:
+          type: string
+          description: Business ID of the registration
+          example: 260123-PMAP-00-123456
+        registrationDetailType:
+          $ref: '#/components/schemas/RegistrationDetailType'
