@@ -1,6 +1,5 @@
 package ch.admin.bazg.prezius.application.adapter.in.frontendconfig;
 
-import io.swagger.v3.oas.annotations.ExternalDocumentation;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -11,8 +10,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 @Tag(name = "FrontendConfigurationController",
-     description = "Serves configuration information for the frontend as specified by Quadrel-Services/QdAuth.",
-     externalDocs = @ExternalDocumentation(url = "https://confluence.example.com/display/DAZUIC/Integration+der+Qd-Auth+Library"))
+     description = "Serves configuration information for the frontend as specified by Quadrel-Services/QdAuth.")
 @RestController
 @RequestMapping("/ui-api/configuration")
 @RequiredArgsConstructor

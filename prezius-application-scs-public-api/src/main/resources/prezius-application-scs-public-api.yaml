@@ -5,11 +5,7 @@ info:
   description: PUBLIC REST API for Registration Application Service
   contact:
     name: jEAP
-    url: https://confluence.example.com/display/BLUE/
     email: jEAP-Community@bit.admin.ch
-externalDocs:
-  description: Blueprint Microservices in Confluence
-  url: https://confluence.example.com/display/JEAP/Blueprint+Microservices
 servers:
   - url: http://localhost:8097/prezius-application
     description: Generated server url

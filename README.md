@@ -14,6 +14,10 @@ Use Java 25, Maven and Node.js 22 with npm. Run `mvn verify` from the repository
 
 Builds require access to the configured artifact repositories. Running the backend also requires environment-specific database, messaging, authentication and service-integration configuration. Start the executable JAR built by `prezius-application-scs-web` with that configuration; the published source does not include a complete deployment environment.
 
+## Contributions
+
+This repository is published for transparency. We do not accept contributions from the public. See [CONTRIBUTING.md](CONTRIBUTING.md) for details.
+
 ## License
 
 Licensed under the [Apache License 2.0](LICENSE).

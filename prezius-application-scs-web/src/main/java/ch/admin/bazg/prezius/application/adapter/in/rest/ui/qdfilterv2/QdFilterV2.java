@@ -11,7 +11,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * IMPORTANT: Delete as soon as quadrel has published an update for the new format!!! https://jira.example.com/browse/DAZUIC-3906
+ * IMPORTANT: Delete as soon as quadrel has published an update for the new format!!!
  * QdFilterV2 represents the new filter format sent from the UI as a JSON array:
  * [{ "category": "status", "items": ["ACTIVE"] }, { "category": "registrationNumber", "items": ["123"] }]
  */
